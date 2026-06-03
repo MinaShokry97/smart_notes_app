@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # 1. Database (MongoDB)
+  mongodb:
+    image: mongo:latest
+    container_name: notes_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  # 2. Backend (FastAPI)
+  backend:
+    build: ./backend
+    container_name: notes_backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017
+      - GEMINI_API_KEY=AQ.Ab8RN6KqTlFU76EEuKlKB2mKdKW2j3TOlWgS4-AMs-b2U0Goqw #my personal key
+
+  # 3. Frontend (React)
+  frontend:
+    build: ./frontend
+    container_name: notes_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  mongodb_data:
